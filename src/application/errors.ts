@@ -1,28 +1,43 @@
-export class ApplicationError extends Error {
-  constructor(message?: string) {
-    super(message ?? 'Application error');
-    this.name = 'ApplicationError';
-    // capture stack trace when available
+export class AppError extends Error {
+  constructor(
+    message: string,
+    public readonly code: string,
+    public readonly metadata?: Record<string, unknown>
+  ) {
+    super(message);
+    this.name = 'AppError';
     if (typeof (Error as any).captureStackTrace === 'function') {
-      (Error as any).captureStackTrace(this, ApplicationError);
+      (Error as any).captureStackTrace(this, AppError);
     }
   }
 }
 
-export class NotFoundError extends ApplicationError {
-  constructor(message?: string) {
-    super(message ?? 'Resource not found');
+export class ValidationError extends AppError {
+  constructor(message: string, metadata?: Record<string, unknown>) {
+    super(message, 'VALIDATION_ERROR', metadata);
+    this.name = 'ValidationError';
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message: string, metadata?: Record<string, unknown>) {
+    super(message, 'NOT_FOUND', metadata);
     this.name = 'NotFoundError';
   }
 }
 
-export class ValidationError extends ApplicationError {
-  public details?: any;
-  constructor(message?: string, details?: any) {
-    super(message ?? 'Validation failed');
-    this.name = 'ValidationError';
-    this.details = details;
+export class ConflictError extends AppError {
+  constructor(message: string, metadata?: Record<string, unknown>) {
+    super(message, 'CONFLICT', metadata);
+    this.name = 'ConflictError';
   }
 }
 
-export default ApplicationError;
+export class InfraError extends AppError {
+  constructor(message: string, metadata?: Record<string, unknown>) {
+    super(message, 'INFRA_ERROR', metadata);
+    this.name = 'InfraError';
+  }
+}
+
+export default AppError;
